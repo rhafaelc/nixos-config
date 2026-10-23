@@ -16,9 +16,12 @@
     brightnessctl
 
     # Screenshots/Recording
-    grim # Screenshot tool
     slurp # Screen area selection
-    satty # Screenshot annotation tool
+    wf-recorder # Screen Toolkit recording backend
+    ffmpeg # Recording previews and GIF export
+    bc # Screen Toolkit GIF duration calculations
+    mpv # Screen Toolkit recording preview
+    pulseaudio # pactl for recording audio source selection
 
     # Utils
     wl-clipboard # Clipboard

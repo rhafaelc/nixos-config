@@ -1,4 +1,16 @@
 { pkgs, ... }: {
+  # Qt 6.12's uic rejects the leading global namespace in custom widget names.
+  nixpkgs.overlays = [
+    (_final: prev: {
+      mozc = prev.mozc.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace src/gui/dictionary_tool/dictionary_tool.ui \
+            --replace-fail "::mozc::gui::DictionaryContentTableWidget" "mozc::gui::DictionaryContentTableWidget"
+        '';
+      });
+    })
+  ];
+
   i18n.inputMethod = {
     enable = true;
     type = "fcitx5";

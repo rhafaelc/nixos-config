@@ -17,7 +17,12 @@ hl.bind("ALT" .. " + " .. "F4", hl.dsp.window.close())
 
 hl.bind(
 	mainMod .. " + SHIFT + S",
-	hl.dsp.exec_cmd("grim -g \"$(slurp -o -r -c '#ff0000ff')\" -t png - | satty --filename - --fullscreen --output-filename ~/Pictures/Screenshots/satty-$(date '+%Y%m%d-%H:%M:%S').png")
+	hl.dsp.exec_cmd(noctalia .. " msg screenshot-region --annotate")
+)
+
+hl.bind(
+	mainMod .. " + SHIFT + ALT + S",
+	hl.dsp.exec_cmd(noctalia .. " msg plugin alexander/screen-toolkit:service all toggle")
 )
 
 hl.bind(mainMod .. " + CTRL + Q", hl.dsp.exec_cmd(noctalia .. " msg session lock"))
