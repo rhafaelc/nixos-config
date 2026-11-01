@@ -21,7 +21,6 @@ hl.on("hyprland.start", function()
   hl.dispatch(hl.dsp.exec_cmd("anki", { workspace = "3 silent" }))
   hl.dispatch(hl.dsp.exec_cmd("vesktop", { workspace = "3 silent" }))
 
-  -- special workspace: spotify, obsidian
+  -- special workspace: spotify
   hl.dispatch(hl.dsp.exec_cmd("spotify", { workspace = "special:" .. specialWorkspace .. " silent" }))
-  hl.dispatch(hl.dsp.exec_cmd("obsidian", { workspace = "special:" .. specialWorkspace .. " silent" }))
 end)

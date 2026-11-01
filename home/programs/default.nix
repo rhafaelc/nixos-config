@@ -9,7 +9,6 @@
     ./neovim
     ./vlc
     ./postman
-    ./obsidian
     ./devenv
     ./t3-code
     ./ghostty
