@@ -1,0 +1,116 @@
+{ config, lib, pkgs, ... }:
+let
+  vaultPath = "${config.home.homeDirectory}/Workspace/ai-context-vault";
+  roblox = import ./roblox.nix { inherit config; };
+  writablePaths = [ vaultPath ] ++ roblox.writablePaths;
+  nineRouter = pkgs.writeShellApplication {
+    name = "9router";
+    runtimeInputs = [ pkgs.nodejs_22 ];
+    text = ''
+      exec npx --yes 9router --host 127.0.0.1 --tray --no-browser "$@"
+    '';
+  };
+  openCode = pkgs.writeShellApplication {
+    name = "opencode";
+    text = ''
+      if [ -r "$HOME/.config/ai-tools/environment" ]; then
+        set -a
+        # shellcheck disable=SC1091 # This is an external, untracked secrets file.
+        . "$HOME/.config/ai-tools/environment"
+        set +a
+      fi
+      exec ${pkgs.opencode}/bin/opencode "$@"
+    '';
+  };
+  openCodeConfig = {
+    "$schema" = "https://opencode.ai/config.json";
+    model = "9router/main-combo";
+    providers."9router" = {
+      name = "9Router";
+      env = [ "NINE_ROUTER_API_KEY" ];
+      package = "@opencode/ai/providers/openai-compatible";
+      settings.baseURL = "http://127.0.0.1:20128/v1";
+      settings.apiKey = "{env:NINE_ROUTER_API_KEY}";
+      models = {
+        "main-combo" = { name = "Main Combo (subscription with fallback)"; };
+        "free-coder" = { name = "Free Coder"; };
+      };
+    };
+    permissions = lib.concatMap
+      (path: [
+        { action = "external_directory"; resource = "${path}/*"; effect = "allow"; }
+        { action = "read"; resource = "${path}/*"; effect = "allow"; }
+        { action = "edit"; resource = "${path}/*"; effect = "allow"; }
+      ])
+      writablePaths;
+    mcp.servers = {
+      obsidian = roblox.mcp.servers.obsidian;
+      roblox-studio = roblox.mcp.servers.roblox-studio;
+    };
+  };
+  globalInstructions = ''
+    # AI coding workflow
+
+    - Before starting a task in the game project, read `${vaultPath}/_INDEX.md`, then the relevant architecture and coding-standard notes in the vault.
+    - Use the `obsidian` MCP when Obsidian is running. If it is unavailable, read and write the vault directly at `${vaultPath}`.
+    - Write strict Luau with `--!strict` and follow the project's Rojo file conventions.
+    - After editing `.luau` files, run `selene src` and `stylua --check src`. In a non-interactive shell use `devenv shell -- selene src` and `devenv shell -- stylua --check src`.
+    - Record completed features, architectural decisions, and next-step handoffs in the vault so future sessions can resume from the notes.
+    - Do not put machine-specific paths or secrets in either project repository.
+    - Do not create commits or push unless the user explicitly asks. When asked to commit, split changes into atomic commits with one purpose each. Use a single-line Conventional Commit message (`type(scope): concise description`), plain and specific wording, no body, no co-author trailers, and no AI attribution.
+  '';
+in
+{
+  home.packages = [
+    pkgs.obsidian
+    openCode
+    nineRouter
+  ];
+
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+  };
+
+  systemd.user.services."9router" = {
+    Unit = {
+      Description = "9Router local AI gateway";
+      After = [ "network-online.target" ];
+    };
+    Service = {
+      ExecStart = "${nineRouter}/bin/9router";
+      Restart = "on-failure";
+      RestartSec = 5;
+    };
+    Install.WantedBy = [ "default.target" ];
+  };
+
+  home.sessionVariables.AI_CONTEXT_VAULT_PATH = vaultPath;
+
+  home.file.".config/opencode/opencode.json".text = builtins.toJSON openCodeConfig;
+  home.file.".config/opencode/AGENTS.md".text = globalInstructions;
+  home.file.".config/environment.d/90-ai-tools.conf".source =
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/ai-tools/environment";
+
+  programs.bash.initExtra = lib.mkAfter ''
+    export AI_CONTEXT_VAULT_PATH="${vaultPath}"
+    if [ -r "$HOME/.config/ai-tools/environment" ]; then
+      set -a
+      . "$HOME/.config/ai-tools/environment"
+      set +a
+    fi
+  '';
+
+  programs.fish.interactiveShellInit = lib.mkAfter ''
+    set -gx AI_CONTEXT_VAULT_PATH "${vaultPath}"
+    if test -r "$HOME/.config/ai-tools/environment"
+      for line in (string match -rv '^\s*(#|$)' "$HOME/.config/ai-tools/environment")
+        set -l key (string replace -r '=.*$' "" -- $line)
+        set -l value (string replace -r '^[^=]*=' "" -- $line)
+        if string match -rq '^[A-Za-z_][A-Za-z0-9_]*$' -- $key
+          set -gx $key "$value"
+        end
+      end
+    end
+  '';
+}

@@ -10,6 +10,7 @@
     ./vlc
     ./postman
     ./devenv
+    ./ai-tools
     ./t3-code
     ./ghostty
     ./tmux
