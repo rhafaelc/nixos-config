@@ -18,9 +18,13 @@
     options = "--delete-older-than 30d";
   };
   nix.settings.auto-optimise-store = true;
-  nix.settings.extra-substituters = [ "https://noctalia.cachix.org" ];
+  nix.settings.extra-substituters = [
+    "https://noctalia.cachix.org"
+    "https://devenv.cachix.org"
+  ];
   nix.settings.extra-trusted-public-keys = [
     "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+    "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw="
   ];
 
   # Bootloader.
