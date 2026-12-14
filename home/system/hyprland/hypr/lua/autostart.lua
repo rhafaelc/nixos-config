@@ -23,4 +23,7 @@ hl.on("hyprland.start", function()
 
   -- special workspace: spotify
   hl.dispatch(hl.dsp.exec_cmd("spotify", { workspace = "special:" .. specialWorkspace .. " silent" }))
+
+  -- special workspace: Obsidian, opened directly to the generic vault link
+  hl.dispatch(hl.dsp.exec_cmd("xdg-open 'obsidian://open?vault=ai-context-vault'", { workspace = "special:" .. specialWorkspace .. " silent" }))
 end)

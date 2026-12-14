@@ -1,3 +1,5 @@
+local specialWorkspace = require("variables").specialWorkspace
+
 hl.layer_rule({
 	match = {
 		namespace = "noctalia-background-.*$",
@@ -15,4 +17,9 @@ hl.window_rule({
 hl.window_rule({
 	match = { class = "^(vesktop)$" },
 	workspace = "3 silent",
+})
+
+hl.window_rule({
+	match = { class = "^(md\\.obsidian\\.Obsidian)$" },
+	workspace = "special:" .. specialWorkspace .. " silent",
 })
