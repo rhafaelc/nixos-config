@@ -14,4 +14,8 @@
       safe.directory = [ "*" ];
     };
   };
+  programs.delta = {
+    enable = true;
+    enableGitIntegration = true;
+  };
 }
