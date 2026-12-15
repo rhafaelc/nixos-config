@@ -33,6 +33,8 @@ hl.bind(mainMod .. " + " .. "CTRL" .. " + " .. "RIGHT", hl.dsp.focus({ workspace
 
 hl.bind(mainMod .. " + " .. "F", hl.dsp.window.fullscreen())
 
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.float({ action = "toggle" }))
+
 -- Media controls
 
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd(noctalia .. " msg media toggle"), { locked = true })
