@@ -22,6 +22,17 @@ let
       exec ${pkgs.opencode}/bin/opencode "$@"
     '';
   };
+  nineRouterBackup = pkgs.writeShellApplication {
+    name = "9router-backup";
+    runtimeInputs = [ pkgs.sqlite ];
+    text = ''
+      src="$HOME/.9router/db/data.sqlite"
+      dst="$HOME/.local/share/9router-backup"
+      [ -f "$src" ] || exit 0
+      mkdir -p "$dst"
+      sqlite3 "$src" ".backup '$dst/data.sqlite'"
+    '';
+  };
   openCodeConfig = {
     "$schema" = "https://opencode.ai/config.json";
     model = "9router/default";
@@ -82,6 +93,23 @@ in
       RestartSec = 5;
     };
     Install.WantedBy = [ "default.target" ];
+  };
+
+  systemd.user.services."9router-backup" = {
+    Unit.Description = "Snapshot the 9Router database";
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${nineRouterBackup}/bin/9router-backup";
+    };
+  };
+
+  systemd.user.timers."9router-backup" = {
+    Unit.Description = "Daily 9Router database snapshot";
+    Timer = {
+      OnCalendar = "daily";
+      Persistent = true;
+    };
+    Install.WantedBy = [ "timers.target" ];
   };
 
   home.sessionVariables.AI_CONTEXT_VAULT_PATH = vaultPath;
