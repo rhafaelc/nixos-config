@@ -24,17 +24,16 @@ let
   };
   openCodeConfig = {
     "$schema" = "https://opencode.ai/config.json";
-    model = "9router/main-combo";
+    model = "9router/default";
     providers."9router" = {
       name = "9Router";
       env = [ "NINE_ROUTER_API_KEY" ];
       package = "@opencode/ai/providers/openai-compatible";
       settings.baseURL = "http://127.0.0.1:20128/v1";
       settings.apiKey = "{env:NINE_ROUTER_API_KEY}";
-      models = {
-        "main-combo" = { name = "Main Combo (subscription with fallback)"; };
-        "free-coder" = { name = "Free Coder"; };
-      };
+      # Single generic entry: the actual model chain lives in the 9Router
+      # dashboard (localhost:20128), so switching never requires a rebuild.
+      models."default" = { name = "Default (routed by 9Router)"; };
     };
     permissions = lib.concatMap
       (path: [
