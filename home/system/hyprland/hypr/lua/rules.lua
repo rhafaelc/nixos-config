@@ -23,3 +23,9 @@ hl.window_rule({
 	match = { class = "^(md\\.obsidian\\.Obsidian)$" },
 	workspace = "special:" .. specialWorkspace .. " silent",
 })
+
+-- Roblox Studio under Wine: open the editor tiled, keep its dialogs floating.
+hl.window_rule({
+	match = { class = "^(robloxstudiobeta\\.exe)$", title = "(^|-) Roblox Studio$" },
+	float = false,
+})
