@@ -69,6 +69,17 @@ let
     - Global agents and skills live in the nixos-config repo under `home/programs/ai-tools/agents/` and `home/programs/ai-tools/skills/`; project ones live in `<repo>/.opencode/agents/` and `<repo>/.opencode/skills/`. Adding one is just a Markdown file plus a rebuild (global) or commit (project).
     - Do not put machine-specific paths or secrets in either project repository.
     - Do not create commits or push unless the user explicitly asks. When asked to commit, split changes into atomic commits with one purpose each. Use a single-line Conventional Commit message (`type(scope): concise description`), plain and specific wording, no body, no co-author trailers, and no AI attribution.
+
+    ## Authoring agents and skills
+
+    Follow pstack's layout for every new skill or agent:
+
+    - A **skill** is a folder whose name equals its frontmatter `name` in kebab-case, with `SKILL.md` inside:
+      - global: `nixos-config/home/programs/ai-tools/skills/<id>/SKILL.md`
+      - project: `<repo>/.opencode/skills/<id>/SKILL.md`
+    - Skill frontmatter has `name` and `description` only, plus `disable-model-invocation: true` when it must be invoked by name instead of auto-selected. The description says what it does and its trigger phrases, e.g. `Use for /name, "phrase", or when ...`. The body starts with `# Title`, then short imperative sections (`## Workflow`, `## Rules`, ...); long detail goes in `references/`, helper programs in `scripts/`, templates in `assets/`.
+    - An **agent** is `agents/<id>.md` (project `<repo>/.opencode/agents/`, global `nixos-config/home/programs/ai-tools/agents/`) with frontmatter `description`, `mode` (`primary` or `subagent`; default `subagent`), optional `model` and `permissions`; the body is its system prompt in the same short imperative style.
+    - Never hand-edit files under `.agents/skills/` — those folders are installed by `npx skills` and rebuilt from `skills-lock.json`. Author project skills in `.opencode/skills/`, global ones in nixos-config, then commit (and rebuild for global).
   '';
 in
 {
