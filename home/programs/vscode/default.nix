@@ -16,8 +16,6 @@ in
 
       bbenoist.nix
       pkief.material-icon-theme
-      github.copilot
-      github.copilot-chat
       eamodio.gitlens
 
       esbenp.prettier-vscode
