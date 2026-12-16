@@ -17,7 +17,7 @@ hl.bind("ALT" .. " + " .. "F4", hl.dsp.window.close())
 
 hl.bind(
 	mainMod .. " + SHIFT + S",
-	hl.dsp.exec_cmd(noctalia .. " msg screenshot-region --annotate")
+	hl.dsp.exec_cmd(noctalia .. " msg screenshot-region --annotate --no-save-to-file")
 )
 
 hl.bind(
