@@ -66,6 +66,7 @@ let
     - Write strict Luau with `--!strict` and follow the project's Rojo file conventions.
     - After editing `.luau` files, run `selene src` and `stylua --check src`. In a non-interactive shell use `devenv shell -- selene src` and `devenv shell -- stylua --check src`.
     - Record completed features, architectural decisions, and next-step handoffs in the vault so future sessions can resume from the notes.
+    - Global agents and skills live in the nixos-config repo under `home/programs/ai-tools/agents/` and `home/programs/ai-tools/skills/`; project ones live in `<repo>/.opencode/agents/` and `<repo>/.opencode/skills/`. Adding one is just a Markdown file plus a rebuild (global) or commit (project).
     - Do not put machine-specific paths or secrets in either project repository.
     - Do not create commits or push unless the user explicitly asks. When asked to commit, split changes into atomic commits with one purpose each. Use a single-line Conventional Commit message (`type(scope): concise description`), plain and specific wording, no body, no co-author trailers, and no AI attribution.
   '';
@@ -114,10 +115,22 @@ in
 
   home.sessionVariables.AI_CONTEXT_VAULT_PATH = vaultPath;
 
-  home.file.".config/opencode/opencode.json".text = builtins.toJSON openCodeConfig;
-  home.file.".config/opencode/AGENTS.md".text = globalInstructions;
-  home.file.".config/environment.d/90-ai-tools.conf".source =
-    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/ai-tools/environment";
+  home.file = {
+    ".config/opencode/opencode.json".text = builtins.toJSON openCodeConfig;
+    ".config/opencode/AGENTS.md".text = globalInstructions;
+    ".config/environment.d/90-ai-tools.conf".source =
+      config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/ai-tools/environment";
+  }
+  # Every `agents/*.md` and `skills/<id>/` beside this module lands in the
+  # OpenCode global config, so one rebuild ships them to every project.
+  // lib.mapAttrs' (name: _: lib.nameValuePair ".config/opencode/agents/${name}" {
+    source = ./agents + "/${name}";
+  }) (lib.filterAttrs
+    (name: type: type == "regular" && lib.hasSuffix ".md" name && name != "README.md")
+    (builtins.readDir ./agents))
+  // lib.mapAttrs' (name: _: lib.nameValuePair ".agents/skills/${name}" {
+    source = ./skills + "/${name}";
+  }) (lib.filterAttrs (name: type: type == "directory") (builtins.readDir ./skills));
 
   programs.bash.initExtra = lib.mkAfter ''
     export AI_CONTEXT_VAULT_PATH="${vaultPath}"
