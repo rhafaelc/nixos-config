@@ -85,6 +85,7 @@ in
 {
   home.packages = [
     pkgs.obsidian
+    pkgs.claude-code
     openCode
     nineRouter
   ];
